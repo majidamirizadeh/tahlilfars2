@@ -176,12 +176,11 @@ button.tr-kpi.on{border-top-color:var(--accent);box-shadow:0 0 0 2px var(--accen
 .tr-mcard{position:relative;display:grid;gap:var(--s-1);padding:var(--s-3);background:var(--panel);border:1px solid var(--line);border-radius:var(--r-panel);min-width:0;transition:box-shadow .15s,border-color .15s}
 .tr-mcard:hover{border-color:var(--accent-line);box-shadow:var(--shadow-pop)}
 .tr-mcard.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-line)}
-/* عنوان امور/شهر/بخش در سطر مستقل و کامل نمایش داده می‌شود؛ توضیح شاخص زیر آن می‌آید. */
-.tr-mch{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:3px;min-width:0}
-.tr-mch-title{display:flex;align-items:center;justify-content:space-between;gap:var(--s-2);min-width:0}
-.tr-mch b{font-size:var(--fs-400);font-weight:var(--fw-bold);min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.55}
-.tr-mch small{color:var(--ink-3);font-size:var(--fs-100);white-space:normal;overflow-wrap:anywhere;line-height:1.6}
-.tr-mch .tr-sel{font-size:var(--fs-100);color:var(--on-accent);background:var(--accent);border-radius:var(--r-pill);padding:0 var(--s-2);flex:none}
+/* ساختار اصلی عنوان کارت‌های مقایسه حفظ می‌شود. */
+.tr-mch{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s-2);min-width:0}
+.tr-mch b{font-size:var(--fs-400);font-weight:var(--fw-bold);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tr-mch small{color:var(--ink-3);font-size:var(--fs-100);white-space:nowrap}
+.tr-mch .tr-sel{font-size:var(--fs-100);color:var(--on-accent);background:var(--accent);border-radius:var(--r-pill);padding:0 var(--s-2)}
 .tr-mcard .tc-slot{min-height:8rem}
 .tr-subh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s-2);margin:var(--s-2) 0 0}
 .tr-subh h4{margin:0;font-size:var(--fs-400)}
