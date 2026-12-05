@@ -134,9 +134,27 @@ export function renderTrend({data, onSettings}){
     for(let i = a; i <= b; i++){
       const v = full[i], prev = i > 0 ? full[i - 1] : null;
       if(v != null && prev != null && prev > 0 && v > prev){ const d = pctChange(v, prev); if(d != null) out.push({i:i-a, text:`▲${fa(d, 0)}٪`}); }
-      const y = String(model.months[i]).slice(0, 4), isYearEnd = i === M - 1 || String(model.months[i + 1]).slice(0, 4) !== y;
-      if(isYearEnd && v != null){ let py = -1; for(let j = 0; j < M; j++) if(String(model.months[j]).slice(0, 4) === String(+y - 1)) py = j;
-        if(py >= 0 && full[py] > 0){ const d = pctChange(v, full[py]); if(d != null) out.push({i:i-a, text:`سالانه ${d >= 0 ? "▲" : "▼"}${fa(Math.abs(d), 0)}٪`}); }
+      const code = String(model.months[i]), y = code.slice(0, 4), month = +code.slice(4);
+      const isYearEnd = i === b || i === M - 1 || String(model.months[i + 1]).slice(0, 4) !== y;
+      if(isYearEnd){
+        let ys = i; while(ys > 0 && String(model.months[ys - 1]).slice(0, 4) === y) ys--;
+        let pyStart = -1, pyEnd = -1;
+        for(let j = 0; j < M; j++){
+          const prevCode = String(model.months[j]);
+          if(prevCode.slice(0, 4) === String(+y - 1) && +prevCode.slice(4) <= month){
+            if(pyStart < 0) pyStart = j;
+            pyEnd = j;
+          }
+        }
+        if(pyStart >= 0 && pyEnd >= pyStart){
+          const curConsumption = sum1(it.consumption, ys, i), prevConsumption = sum1(it.consumption, pyStart, pyEnd);
+          const curPrice = curConsumption > 0 ? sum1(it.water, ys, i) / curConsumption : null;
+          const prevPrice = prevConsumption > 0 ? sum1(it.water, pyStart, pyEnd) / prevConsumption : null;
+          if(curPrice != null && prevPrice > 0){
+            const d = pctChange(curPrice, prevPrice);
+            if(d != null) out.push({i:i-a, text:`سالانه ${d >= 0 ? "▲" : "▼"}${fa(Math.abs(d), 0)}٪`, annual:true, color:"#7C3AED"});
+          }
+        }
       }
     }
     return out;
@@ -249,7 +267,7 @@ export function renderTrend({data, onSettings}){
     const isCur = y === curYear, off = !isCur && ui.yearsOff.includes(y);
     return `<button type="button" class="tr-yrbtn ${off ? "off" : "on"}" data-tr-year="${esc(y)}" ${isCur ? "disabled title=\"سال جاری همیشه روشن است\"" : `title="${off ? "روشن کردن" : "خاموش کردن"} سال ${fa(y).replace(/٬/g, "")}"`} aria-pressed="${!off}"><i style="background:${yearColor(y)}"></i>${fa(y).replace(/٬/g, "")}${isCur ? " (جاری)" : ""}</button>`;
   }).join("")}<span class="tr-yrleg-hint">— سال جاری همیشه روشن؛ خاموش/روشن روی همه نمودارها اعمال می‌شود</span></div>`;
-  const combHelp = `<p class="tr-hint">برای بزرگ‌نمایی روی نمودار بکشید؛ دوبار کلیک = کل بازه. خط پر = داده واقعی · خط‌چین با نقطهٔ توخالی = پیش‌بینی${bandOn && mets.length === 1 && mets[0] !== "price" ? ` · ناحیهٔ رنگی = بازهٔ عدم‌قطعیت ${fa(S("trend.confidence"))}٪` : ""}. هر شاخص محور مستقل و هم‌رنگ خودش را دارد: مبلغ ← ${esc(un.t)}، مصرف ← ${esc(vu.t)}، درصد وصول ← ٪، قیمت آب فروش‌رفته ← ریال/مترمکعب. برچسب‌های ▲ درصد تغییر ماهانه و «سالانه» تغییر پایان سال نسبت به پایان سال قبل‌اند.</p>`;
+  const combHelp = `<p class="tr-hint">برای بزرگ‌نمایی روی نمودار بکشید؛ دوبار کلیک = کل بازه. خط پر = داده واقعی · خط‌چین با نقطهٔ توخالی = پیش‌بینی${bandOn && mets.length === 1 && mets[0] !== "price" ? ` · ناحیهٔ رنگی = بازهٔ عدم‌قطعیت ${fa(S("trend.confidence"))}٪` : ""}. هر شاخص محور مستقل و هم‌رنگ خودش را دارد: مبلغ ← ${esc(un.t)}، مصرف ← ${esc(vu.t)}، درصد وصول ← ٪، قیمت آب فروش‌رفته ← ریال/مترمکعب. برچسب‌های ▲ درصد تغییر ماهانه‌اند؛ «سالانه» تغییر قیمت تجمعی از ابتدای سال تا ماه آخر موجود، نسبت به قیمت تجمعی همان ماه در سال قبل است.</p>`;
   const relAll = forecastMets.length ? reliabilitySummary(Object.fromEntries(forecastMets.map(m => [m, res[m]]))) : {level:"ok", msg:""};
   const relBanner = relAll.level !== "ok" ? `<div class="tr-warn ${relAll.level === "none" ? "tr-warn-crit" : ""}" role="note"><b>${relAll.level === "none" ? "پیش‌بینی‌ها قابل اتکا نیستند." : "اتکای پیش‌بینی‌ها محدود است."}</b> ${esc(relAll.msg)}</div>` : "";
 
