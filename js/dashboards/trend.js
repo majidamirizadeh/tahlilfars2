@@ -279,8 +279,8 @@ export function renderTrend({data, onSettings}){
     /* همه کارت‌ها دقیقاً همان سال‌های روشن نمودار اصلی را نمایش می‌دهند؛ افق پیش‌بینی حفظ می‌شود. */
     const build = () => { const visSer = (typeof ser === "function" ? ser() : ser).map(s => { const x = {...s, rawFull:s.raw, act:pack(s.act), raw:pack(s.raw), out:(s.out || []).map(i => keepIdx.indexOf(i)).filter(i => i >= 0)}; if(x.annotations) x.annotations = x.annotations.map(v => { const i = keepIdx.indexOf(v.i); return i >= 0 ? {...v, i} : null; }).filter(Boolean); return x; }); return {series:visSer, tip:tipForVis(visSer)}; };
     const c = slot(cid, {...baseSpecVis, type:"ts", compact:true, height:h, band:false, anim:false, zoom:false, pick:!!pick, aria:title, build});
-    // نام امور/شهر/بخش در سطر مستقل می‌آید تا متن شاخص و مقدار، آن را فشرده یا پنهان نکند.
-    return `<article class="tr-mcard ${on ? "on" : ""}" ${pick ? `data-tr-card="${esc(pick)}" tabindex="0" role="button" aria-pressed="${!!on}" aria-label="${esc(title)} — انتخاب"` : ""}><div class="tr-mch"><div class="tr-mch-title"><b title="${esc(title)}">${esc(title)}</b>${on ? `<span class="tr-sel">انتخاب‌شده</span>` : ""}</div><small class="tr-mch-sub">${sub}</small></div>${c}</article>`; };
+    // نام و مقدار شاخص در ساختار قبلی نگه داشته شده است تا رندر کارت‌ها بدون تغییر رفتاری انجام شود.
+    return `<article class="tr-mcard ${on ? "on" : ""}" ${pick ? `data-tr-card="${esc(pick)}" tabindex="0" role="button" aria-pressed="${!!on}" aria-label="${esc(title)} — انتخاب"` : ""}><div class="tr-mch"><b title="${esc(title)}">${esc(title)}</b>${on ? `<span class="tr-sel">انتخاب‌شده</span>` : ""}<small>${sub}</small></div>${c}</article>`; };
   const entSeries = (g, ck, withForecast = true) => mets.map(m => m === "price" ? mkPriceSeries(g.it.water.map((v, i) => g.it.consumption[i] > 0 ? v / g.it.consumption[i] : null)) : mkSeries(m, g.it[m], fcShow && withForecast ? forecastMetric(g.it, m, model, H, fo(ck)) : null));
   const subOf = g => {
     const m = mets[0], currentYear = String(model.months[M - 1]).slice(0, 4);
