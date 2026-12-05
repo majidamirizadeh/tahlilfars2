@@ -131,9 +131,11 @@ export function renderTrend({data, onSettings}){
   const priceFull = it.water.map((v, i) => it.consumption[i] > 0 ? v / it.consumption[i] : null);
   const priceAnnotations = full => {
     const out = [];
+    // برای خوانایی، برچسب ماهانه فقط در بازه‌های حداکثر ۲۴ ماهه نمایش داده می‌شود؛ برچسب سالانه در همه بازه‌ها باقی می‌ماند.
+    const showMonthlyAnnotations = nAct <= 24;
     for(let i = a; i <= b; i++){
       const v = full[i], prev = i > 0 ? full[i - 1] : null;
-      if(v != null && prev != null && prev > 0 && v > prev){ const d = pctChange(v, prev); if(d != null) out.push({i:i-a, text:`▲${fa(d, 0)}٪`}); }
+      if(showMonthlyAnnotations && v != null && prev != null && prev > 0 && v > prev){ const d = pctChange(v, prev); if(d != null) out.push({i:i-a, text:`▲${fa(d, 0)}٪`}); }
       const code = String(model.months[i]), y = code.slice(0, 4), month = +code.slice(4);
       const isYearEnd = i === b || i === M - 1 || String(model.months[i + 1]).slice(0, 4) !== y;
       if(isYearEnd){
@@ -277,7 +279,8 @@ export function renderTrend({data, onSettings}){
     /* همه کارت‌ها دقیقاً همان سال‌های روشن نمودار اصلی را نمایش می‌دهند؛ افق پیش‌بینی حفظ می‌شود. */
     const build = () => { const visSer = (typeof ser === "function" ? ser() : ser).map(s => { const x = {...s, rawFull:s.raw, act:pack(s.act), raw:pack(s.raw), out:(s.out || []).map(i => keepIdx.indexOf(i)).filter(i => i >= 0)}; if(x.annotations) x.annotations = x.annotations.map(v => { const i = keepIdx.indexOf(v.i); return i >= 0 ? {...v, i} : null; }).filter(Boolean); return x; }); return {series:visSer, tip:tipForVis(visSer)}; };
     const c = slot(cid, {...baseSpecVis, type:"ts", compact:true, height:h, band:false, anim:false, zoom:false, pick:!!pick, aria:title, build});
-    return `<article class="tr-mcard ${on ? "on" : ""}" ${pick ? `data-tr-card="${esc(pick)}" tabindex="0" role="button" aria-pressed="${!!on}" aria-label="${esc(title)} — انتخاب"` : ""}><div class="tr-mch"><b title="${esc(title)}">${esc(title)}</b>${on ? `<span class="tr-sel">انتخاب‌شده</span>` : ""}<small>${sub}</small></div>${c}</article>`; };
+    // نام امور/شهر/بخش در سطر مستقل می‌آید تا متن شاخص و مقدار، آن را فشرده یا پنهان نکند.
+    return `<article class="tr-mcard ${on ? "on" : ""}" ${pick ? `data-tr-card="${esc(pick)}" tabindex="0" role="button" aria-pressed="${!!on}" aria-label="${esc(title)} — انتخاب"` : ""}><div class="tr-mch"><div class="tr-mch-title"><b title="${esc(title)}">${esc(title)}</b>${on ? `<span class="tr-sel">انتخاب‌شده</span>` : ""}</div><small class="tr-mch-sub">${sub}</small></div>${c}</article>`; };
   const entSeries = (g, ck, withForecast = true) => mets.map(m => m === "price" ? mkPriceSeries(g.it.water.map((v, i) => g.it.consumption[i] > 0 ? v / g.it.consumption[i] : null)) : mkSeries(m, g.it[m], fcShow && withForecast ? forecastMetric(g.it, m, model, H, fo(ck)) : null));
   const subOf = g => {
     const m = mets[0], currentYear = String(model.months[M - 1]).slice(0, 4);
