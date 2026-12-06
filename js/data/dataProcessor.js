@@ -31,7 +31,8 @@ export function extractPeriod(text=""){
     if(days > 365){ gy += Math.floor((days-1)/365); days = (days-1)%365; }
     gd = days + 1;
     const sal=[0,31,59,90,120,151,181,212,243,273,304,334];
-    for(gm=1; gm<=12 && gd > sal[gm-1] + (gm>2 && ((gy%4===0&&gy%100!==0)||gy%400===0)?1:0); gm++);
+    // شرط حلقه باید انتهای ماه بعدی را بسنجد؛ sal[gm-1] ماه را یک خانه جلو می‌انداخت و در آذر/دسامبر به ماه ۱۳ می‌رسید.
+    for(gm=1; gm<12 && gd > sal[gm] + (gm>2 && ((gy%4===0&&gy%100!==0)||gy%400===0)?1:0); gm++);
     const leap=((gy%4===0&&gy%100!==0)||gy%400===0)?1:0;
     gd -= sal[gm-1] + (gm>2?leap:0);
     return new Date(Date.UTC(gy,gm-1,gd));
