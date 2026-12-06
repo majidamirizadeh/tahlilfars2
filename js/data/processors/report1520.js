@@ -1,6 +1,7 @@
 /* پردازشگر دیتاست «گزارش 1520»: Read → Normalize (processRaw بدون تغییر منطقی) → Validate. بدون Business Logic. */
 import {processRaw, ALIASES} from "../dataProcessor.js";
-export const version = 1;   /* با تغییر منطق خوانش/نرمال‌سازی این عدد را بالا ببرید تا Cache قدیمی باطل شود */
+// نسخهٔ پردازشگر افزایش یافت تا دادهٔ ذخیره‌شده با تبدیل تاریخ قبلی دوباره از Excel پردازش شود.
+export const version = 2;   /* تغییر در dataProcessor.js؛ Cache نسخهٔ ۱ نباید دوباره استفاده شود. */
 const REQUIRED = ["area","city","usage","customers","consumption","income","collection","debtStart","debtEnd"];
 const NUMERIC  = ["customers","consumption","income","collection","debtStart","debtEnd"];
 export const process = raw => processRaw(raw);
