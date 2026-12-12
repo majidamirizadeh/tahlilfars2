@@ -667,6 +667,8 @@ function showApp() {
   if (overlay) overlay.hidden = true;
   if (shell) shell.hidden = false;
   boot();
+  // دستیار شناور فقط پس از احراز هویت ساخته می‌شود؛ بارگذاری آن مانع شروع داشبورد نیست.
+  import("./agent/smartAgent.js").then(m=>m.initSmartAgent()).catch(e=>console.warn("Smart Agent load failed",e));
   registerPWA();
 }
 
