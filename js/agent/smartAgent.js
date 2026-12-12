@@ -2,7 +2,6 @@
 import {getCachedRecord, syncDataset} from "../data/dataLoader.js";
 import {isLoggedIn} from "../auth/auth.js";
 import {META, calc} from "../engines/metrics.js";
-import {sum} from "../engines/statistics.js";
 
 let initialized = false;
 let recordPromise = null;
@@ -22,16 +21,16 @@ const METRICS = [
   {id:"debtRisk", words:["ریسک بدهی","شاخص ریسک"]},
   {id:"debtGrowth", words:["رشد بدهی","درصد رشد بدهی"]},
   {id:"idxPrice", words:["قیمت هر متر","قیمت آب","قیمت فروش"]},
+  {id:"perCollection", words:["سرانه وصول"]},
+  {id:"perIncome", words:["سرانه درآمد"]},
+  {id:"perConsumption", words:["سرانه مصرف"]},
+  {id:"perDebt", words:["سرانه بدهی"]},
   {id:"debtStart", words:["بدهی اول دوره","بدهی ابتدای دوره"]},
   {id:"debtEnd", words:["بدهی","مانده مطالبات","مانده بدهی"]},
   {id:"collection", words:["وصول","دریافتی","وصولی"]},
   {id:"consumption", words:["مصرف","آب مصرفی"]},
   {id:"income", words:["درآمد","فروش","آب بها"]},
-  {id:"customers", words:["مشترک","اشتراک"]},
-  {id:"perCollection", words:["سرانه وصول"]},
-  {id:"perIncome", words:["سرانه درآمد"]},
-  {id:"perConsumption", words:["سرانه مصرف"]},
-  {id:"perDebt", words:["سرانه بدهی"]}
+  {id:"customers", words:["مشترک","اشتراک"]}
 ];
 const METRIC_LABELS = {
   idxCycle:"دوره وصول مطالبات", idxCollection:"درصد وصول", debtRisk:"شاخص ریسک بدهی",
@@ -48,7 +47,7 @@ function detectMetric(text) {
 }
 function detectScope(rows, text) {
   const q = normalize(text);
-  if (q.includes("استان فارس") || q.includes("کل استان") || q.includes("استان")) return {rows, label:"استان فارس", level:"province"};
+  if ((q.includes("استان فارس") || q.includes("کل استان") || q.includes("استان")) && !q.includes("امور") && !q.includes("شهر") && !q.includes("کاربری")) return {rows, label:"استان فارس", level:"province"};
   const find = key => [...new Set(rows.map(r => String(r[key] || "").trim()).filter(Boolean))]
     .sort((x,y)=>y.length-x.length).find(v => q.includes(normalize(v))) || "";
   // نوع دامنه‌ای که کاربر صریحاً گفته، بر تشابه نام شهر و امور اولویت دارد.
