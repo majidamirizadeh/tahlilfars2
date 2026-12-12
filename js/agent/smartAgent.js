@@ -18,7 +18,7 @@ const normalize = value => String(value ?? "")
 
 const METRICS = [
   {id:"idxCycle", words:["دوره وصول مطالبات","دوره وصول","مدت وصول","چرخه وصول"]},
-  {id:"idxCollection", words:["درصد وصول","درصد جذب","نرخ وصول","درصد جذب وصول"]},
+  {id:"idxCollection", words:["درصد وصول","درصد جذب","نرخ وصول","درصد جذب وصول","وضعیت وصول مطالبات","وصول مطالبات"]},
   {id:"debtRisk", words:["ریسک بدهی","شاخص ریسک"]},
   {id:"debtGrowth", words:["رشد بدهی","درصد رشد بدهی"]},
   {id:"idxPrice", words:["قیمت هر متر","قیمت آب","قیمت فروش"]},
@@ -49,20 +49,16 @@ function detectMetric(text) {
 function detectScope(rows, text) {
   const q = normalize(text);
   if (q.includes("استان فارس") || q.includes("کل استان") || q.includes("استان")) return {rows, label:"استان فارس", level:"province"};
-  const find = (key, prefix) => {
-    const values = [...new Set(rows.map(r => String(r[key] || "").trim()).filter(Boolean))]
-      .sort((a,b)=>b.length-a.length);
-    const explicit = q.includes(prefix);
-    const hit = values.find(v => q.includes(normalize(v)) && (!explicit || q.includes(normalize(prefix)) || prefix===""));
-    return hit || "";
-  };
-  const area = find("area","امور");
-  if (area) return {rows:rows.filter(r=>r.area===area),label:area,level:"area"};
-  const city = find("city","شهر");
-  if (city) return {rows:rows.filter(r=>r.city===city),label:city,level:"city"};
-  const usage = find("usage","کاربری");
-  if (usage) return {rows:rows.filter(r=>r.usage===usage),label:usage,level:"usage"};
-  return {rows,label:"استان فارس",level:"province"};
+  const find = key => [...new Set(rows.map(r => String(r[key] || "").trim()).filter(Boolean))]
+    .sort((x,y)=>y.length-x.length).find(v => q.includes(normalize(v))) || "";
+  // نوع دامنه‌ای که کاربر صریحاً گفته، بر تشابه نام شهر و امور اولویت دارد.
+  const order = q.includes("امور") ? ["area"] : q.includes("شهر") || q.includes("بخش") ? ["city","area"] :
+    q.includes("کاربری") ? ["usage"] : ["area","city","usage"];
+  for (const key of order) {
+    const value = find(key);
+    if (value) return {rows:rows.filter(r=>r[key]===value), label:value, level:key};
+  }
+  return {rows, label:"استان فارس", level:"province"};
 }
 function fmt(value, metric) {
   const meta = META[metric] || {};
@@ -76,7 +72,7 @@ function periodText(p) {
 }
 async function loadRecord() {
   if (recordPromise) return recordPromise;
-  recordPromise = (async()=>{
+  const current = (async()=>{
     let rec = await getCachedRecord("main");
     if (!rec) {
       const result = await syncDataset("main");
@@ -88,8 +84,10 @@ async function loadRecord() {
     window.__REPORT_MONTHS = p.months || window.__REPORT_MONTHS || 1;
     window.__REPORT_DAYS = p.days || window.__REPORT_DAYS || 1;
     return rec;
-  })().catch(e=>{recordPromise=null;throw e;});
-  return recordPromise;
+  })();
+  recordPromise = current;
+  try { return await current; }
+  finally { if (recordPromise === current) recordPromise = null; }
 }
 function answerQuestion(question, rec) {
   const rows = rec.processedData.rows;
@@ -187,7 +185,7 @@ export function initSmartAgent() {
         <div><strong id="abfaAgentTitle">ABFA Smart Agent</strong><small>دستیار تحلیلی آبفا فارس</small></div>
         <button type="button" id="abfaAgentClose" aria-label="بستن">×</button>
       </header>
-      <div class="abfa-agent-note">پرسش متنی یا صوتی؛ پاسخ بر پایه داده‌های گزارش ۱۵۲۰ و فرمول‌های فعلی داشبورد.</div>
+      <div class="abfa-agent-note">نسخهٔ قاعده‌محور بدون مدل زبانی؛ پاسخ بر پایه داده‌های گزارش ۱۵۲۰ و فرمول‌های فعلی داشبورد.</div>
       <div class="abfa-agent-messages" id="abfaAgentMessages" aria-live="polite">
         <div class="abfa-agent-message assistant">سلام. درباره مصرف، درآمد، وصول، بدهی و شاخص‌های مرتبط سؤال کنید.</div>
       </div>
