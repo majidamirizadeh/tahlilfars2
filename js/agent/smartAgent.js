@@ -165,7 +165,7 @@ export function initSmartAgent(){
   const pending=add("assistant","در حال بررسی داده‌های داشبورد…"),send=$("#abfaAgentSend",root);send.disabled=true;
   try{
    const q=normalize(question),trendWords=["روند","ماهانه","ماه‌های","سالانه","پیش‌بینی","فایل ۱۵۰","۱۵۰","تاریخی"];
-   const useTrend=trendWords.some(w=>q.includes(normalize(w)))||contains(q,["فاضلاب بها","آب بها","مازاد ظرفیت","فصل گرم"]);
+   const useTrend=trendWords.some(w=>q.includes(normalize(w)))||/14\\d{2}/.test(q)||MONTHS.some(m=>q.includes(normalize(m)))||contains(q,["فاضلاب بها","آب بها","مازاد ظرفیت","فصل گرم"]);
    const rec=await loadRecord(useTrend?"trend":"main");
    const answer=useTrend?answerTrend(q,rec):answerBase(q,rec);
    renderAnswer(pending,answer);const b=document.createElement("button");b.type="button";b.className="abfa-agent-speak";b.textContent="🔊 شنیدن پاسخ";b.addEventListener("click",()=>speak(answer));pending.appendChild(b);
