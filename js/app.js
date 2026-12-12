@@ -8,6 +8,7 @@ import {render as renderProvince} from "./dashboards/overview.js";
 import {renderMap} from "./dashboards/map.js";
 import {isLoggedIn, login, logout, isAdmin, getUser, hasSessionResidue, endSession, warmUp} from "./auth/auth.js";
 import {USE_SECURE_BACKEND} from "./core/constants.js";
+import {initAssistant} from "./assistant/agent.js";
 /* داشبوردهای سنگین (رتبه/مصرف/مالی/گزارش) فقط هنگام اولین ورود به تب Load می‌شوند */
 const VIEW_LOADERS={
   analytics:()=>import("./dashboards/analytics.js"),
@@ -661,11 +662,16 @@ window.addEventListener("map-mode-change",e=>{
 if(window.lucide)lucide.createIcons();
 
 /* ---- Auth gate ---- */
+let assistantReady=false;
 function showApp() {
   const overlay = document.getElementById("loginOverlay");
   const shell = document.getElementById("appShell");
   if (overlay) overlay.hidden = true;
   if (shell) shell.hidden = false;
+  if(!assistantReady){
+    initAssistant({getRows:()=>state.rows||[],getPeriod:()=>state.period||{}});
+    assistantReady=true;
+  }
   boot();
   registerPWA();
 }
