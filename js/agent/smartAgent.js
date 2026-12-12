@@ -17,7 +17,7 @@ const normalize = value => String(value ?? "")
 
 const METRICS = [
   {id:"idxCycle", words:["دوره وصول مطالبات","دوره وصول","مدت وصول","چرخه وصول"]},
-  {id:"idxCollection", words:["درصد وصول","درصد جذب","نرخ وصول","درصد جذب وصول","وضعیت وصول مطالبات","وصول مطالبات"]},
+  {id:"idxCollection", words:["درصد وصول","درصد جذب","نرخ وصول","درصد جذب وصول","وضعیت وصول مطالبات"]},
   {id:"debtRisk", words:["ریسک بدهی","شاخص ریسک"]},
   {id:"debtGrowth", words:["رشد بدهی","درصد رشد بدهی"]},
   {id:"idxPrice", words:["قیمت هر متر","قیمت آب","قیمت فروش"]},
@@ -57,6 +57,10 @@ function detectScope(rows, text) {
     const value = find(key);
     if (value) return {rows:rows.filter(r=>r[key]===value), label:value, level:key};
   }
+  // اگر کاربر دامنه‌ای را صریحاً نام برده ولی در داده نیست، به‌اشتباه آمار کل استان را نمایش نده.
+  if (q.includes("امور")) return {rows:[], label:"امر نامشخص", level:"area"};
+  if (q.includes("شهر") || q.includes("بخش")) return {rows:[], label:"شهر نامشخص", level:"city"};
+  if (q.includes("کاربری")) return {rows:[], label:"کاربری نامشخص", level:"usage"};
   return {rows, label:"استان فارس", level:"province"};
 }
 function fmt(value, metric) {
